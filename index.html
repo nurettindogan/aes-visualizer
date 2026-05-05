@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kriptoloji Laboratuvarı - AES Görselleştirici</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --secondary: #8b5cf6;
+            --accent: #10b981;
+            --cell-bg: #f1f5f9;
+            --cell-border: #cbd5e1;
+            --cell-text: #0f172a;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.6);
+            --shadow-glow-success: 0 0 20px rgba(16, 185, 129, 0.6);
+            
+            --anim-speed: 1s; 
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0.5rem 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 98%;
+            max-width: 1600px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid #e2e8f0;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2rem;
+            color: #0f172a;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+        
+        header h2 {
+            margin: 0.25rem 0 0 0;
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .tabs-container {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .tab-btn {
+            padding: 0.5rem 2rem;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tab-btn:hover {
+            border-color: #94a3b8;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.5);
+        }
+
+        .content-wrapper {
+            display: flex;
+            gap: 4rem;
+            align-items: flex-start;
+        }
+
+        .visualizer-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .input-section {
+            width: 100%;
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-section label {
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .matrix-container {
+            padding: 1.5rem;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+            border: 2px dashed #cbd5e1;
+            position: relative;
+        }
+
+        .matrix {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            grid-template-rows: repeat(4, 60px);
+            gap: 8px;
+            grid-auto-flow: column;
+            position: relative;
+        }
+
+        .cell {
+            background: var(--cell-bg);
+            border: 2px solid var(--cell-border);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--cell-text);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--anim-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .cell.sub-bytes-anim {
+            background: #eff6ff;
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: var(--shadow-glow);
+            transform: scale(1.15);
+        }
+
+        .cell.shift-rows-anim {
+            background: #f5f3ff;
+            border-color: var(--secondary);
+            color: var(--secondary);
+            z-index: 10;
+        }
+
+        .cell.mix-cols-anim {
+            background: #ecfdf5;
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: var(--shadow-glow-success);
+            transform: scale(1.1);
+        }
+
+        .cell.add-key-anim {
+            background: #fffbeb;
+            border-color: #f59e0b;
+            color: #d97706;
+            transform: scale(1.1);
+        }
+
+        .matrix-label {
+            margin-top: 1.5rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .info-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .controls-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            margin-top: 1rem;
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .control-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .control-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.05em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.5);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px -1px rgba(59, 130, 246, 0.6);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
+        }
+        
+        .btn-outline-primary {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline-primary:hover:not(:disabled) {
+            background: #eff6ff;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #ffffff;
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .speed-control label {
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.95rem;
+        }
+        
+        .speed-control input[type=range] {
+            flex: 1;
+            cursor: pointer;
+        }
+        
+        #speed-label {
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .explanation-card {
+            background: #ffffff;
+            padding: 1.5rem 2rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            border-left: 6px solid var(--primary);
+            min-height: 0;
+            transition: border-color 0.4s ease;
+        }
+
+        .step-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: #eff6ff;
+            color: var(--primary);
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.4s ease;
+        }
+
+        #step-title {
+            margin: 0 0 0.75rem 0;
+            color: #0f172a;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .description-text p {
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+            color: #475569;
+            font-size: 0.95rem;
+        }
+        .description-text p:last-child {
+            margin-bottom: 0;
+        }
+        .description-text strong {
+            color: #1e293b;
+        }
+        
+        .dynamic-desc {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #0f172a;
+        }
+
+        /* S-Box Stilleri Eklendi */
+        .sbox-container {
+            margin-top: 2rem;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sbox-table {
+            border-collapse: collapse;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.75rem;
+            background: #fff;
+            box-shadow: var(--shadow-sm);
+            border: 2px solid var(--cell-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .sbox-table th, .sbox-table td {
+            border: 1px solid #e2e8f0;
+            padding: 2px;
+            text-align: center;
+            width: 22px;
+            height: 22px;
+            color: var(--text-main);
+        }
+
+        .sbox-table th {
+            background: #f8fafc;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        .sbox-cell {
+            transition: all 0.3s ease;
+        }
+
+        .sbox-cell.highlight {
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            transform: scale(1.15);
+            box-shadow: var(--shadow-glow);
+            z-index: 10;
+            position: relative;
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 900px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+            .info-section {
+                width: 100%;
+            }
+            .tabs-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Kriptoloji Laboratuvarı</h1>
+            <h2>AES Şifreleme Algoritması</h2>
+            <p>Ders Sorumlusu: Prof. Dr. Nurettin DOĞAN</p>
+            
+            <div class="tabs-container">
+                <button id="tab-btn-enc" class="tab-btn active">Şifreleme (Encryption)</button>
+                <button id="tab-btn-dec" class="tab-btn">Şifre Çözme (Decryption)</button>
+            </div>
+        </header>
+        
+        <main class="content-wrapper">
+            <!-- Sol Panel: Matris ve Kontroller -->
+            <section class="visualizer-section">
+                <div class="input-section">
+                    <div style="display: flex; gap: 1rem; width: 100%;">
+                        <div style="flex: 1; display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label id="input-label" for="plaintext">Şifrelenecek Metin (En fazla 16 Karakter):</label>
+                            <div class="input-group">
+                                <input type="text" id="plaintext" maxlength="16" value="Selçuk Üniversit">
+                            </div>
+                        </div>
+                        <div style="flex: 1; display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label for="cipherkey">Şifre Anahtarı (En fazla 16 Karakter):</label>
+                            <div class="input-group">
+                                <input type="text" id="cipherkey" maxlength="16" value="GizliAnahtar123!">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top: 0.5rem;">
+                        <button id="btn-generate" class="btn btn-primary" style="flex: 1;">Matrisi ve Anahtarı Oluştur</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 2rem; align-items: flex-start; justify-content: center; width: 100%;">
+                    <!-- Matris Alanı -->
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <div class="matrix-container">
+                            <div id="state-matrix" class="matrix">
+                                <!-- Hücreler -->
+                            </div>
+                        </div>
+                        <div class="matrix-label">State (Durum) Matrisi (Hex Formatında)</div>
+                    </div>
+
+                    <!-- S-Box Tablosu Alanı Eklendi -->
+                    <div class="sbox-container" id="sbox-container" style="margin-top: 0; display: none;">
+                        <div class="matrix-label" style="margin-top: 0; margin-bottom: 0.5rem; color: var(--primary);" id="sbox-label">S-Box Tablosu (Satır x Sütun)</div>
+                        <table class="sbox-table" id="sbox-table">
+                            <!-- JS ile doldurulacak -->
+                        </table>
+                    </div>
+                </div>
+
+                <div class="controls-wrapper">
+                    <!-- SADECE Alt Adım Kontrolleri (Tek Tek) -->
+                    <div class="control-section">
+                        <div class="control-label">Detaylı İnceleme (Tek Tek İlerle)</div>
+                        <div class="controls">
+                            <button id="btn-sub-prev" class="btn btn-outline">Hücre Geri</button>
+                            <button id="btn-sub-next" class="btn btn-outline-primary">Hücre İleri</button>
+                        </div>
+                    </div>
+
+                    <div class="controls" style="margin-top: 1rem;">
+                        <button id="btn-reset" class="btn btn-outline" style="width: 100%;">En Başa Dön</button>
+                    </div>
+                    
+                    <div class="progress-text" id="progress-text">Alt Adım: 0 / 0</div>
+                    
+                    <div class="speed-control" style="margin-top: 0.5rem;">
+                        <label for="speed-range">Animasyon Hızı:</label>
+                        <input type="range" id="speed-range" min="1" max="3" value="1" step="1">
+                        <span id="speed-label">Yavaş</span>
+                    </div>
+                </div>
+
+                <!-- Şifrelenmiş Metin Sonucu Kutusu -->
+                <div id="final-result-box" style="display:none; margin-top: 2rem; width: 100%; background: #ecfdf5; border: 1px solid #10b981; padding: 1.5rem; border-radius: 16px; text-align: center; box-shadow: var(--shadow-md);">
+                    <h3 id="final-title" style="margin-top: 0; margin-bottom: 1rem; color: #047857; font-size: 1.25rem;">İşlem Tamamlandı!</h3>
+                    
+                    <p id="final-hex-label" style="color: #065f46; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em;">Elde Edilen Şifreli Metin (Hexadecimal)</p>
+                    <div id="final-ciphertext" style="font-family: monospace; font-size: 1.25rem; font-weight: 700; color: #064e3b; letter-spacing: 2px; word-break: break-all; background: #d1fae5; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;"></div>
+
+                    <p id="final-text-label" style="color: #065f46; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em;">Şifreli Metin (ASCII / Karakter)</p>
+                    <div id="final-ciphertext-text" style="font-family: monospace; font-size: 1.25rem; font-weight: 700; color: #064e3b; letter-spacing: 4px; word-break: break-all; background: #d1fae5; padding: 1rem; border-radius: 8px;"></div>
+                </div>
+
+            </section>
+
+            <!-- Sağ Panel: Açıklamalar -->
+            <section class="info-section">
+                <!-- Ana Adım Kontrolleri Sağ Üste Taşındı -->
+                <div class="control-section" style="background: #ffffff; padding: 1rem 1.5rem; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: var(--shadow-sm);">
+                    <div class="control-label" style="margin-bottom: 0.5rem;">Ana Adım Kontrolü (Tüm Adımı Oynat)</div>
+                    <div class="controls">
+                        <button id="btn-main-prev" class="btn btn-outline">Ana Adım Geri</button>
+                        <button id="btn-main-next" class="btn btn-primary">Ana Adım İleri</button>
+                    </div>
+                </div>
+
+                <div class="explanation-card" id="explanation-card">
+                    <div class="step-badge" id="step-badge">Başlangıç</div>
+                    <h2 id="step-title">Ham Veri Matrisi</h2>
+                    <div id="step-description" class="description-text">
+                        <!-- Statik Açıklamalar -->
+                    </div>
+                    <div id="dynamic-description" class="dynamic-desc" style="display:none;">
+                        <!-- Dinamik Alt-Adım Açıklaması -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const SBOX = [
+            0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
+            0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0,
+            0xb7, 0xfd, 0x93, 0x26, 0x36, 0x3f, 0xf7, 0xcc, 0x34, 0xa5, 0xe5, 0xf1, 0x71, 0xd8, 0x31, 0x15,
+            0x04, 0xc7, 0x23, 0xc3, 0x18, 0x96, 0x05, 0x9a, 0x07, 0x12, 0x80, 0xe2, 0xeb, 0x27, 0xb2, 0x75,
+            0x09, 0x83, 0x2c, 0x1a, 0x1b, 0x6e, 0x5a, 0xa0, 0x52, 0x3b, 0xd6, 0xb3, 0x29, 0xe3, 0x2f, 0x84,
+            0x53, 0xd1, 0x00, 0xed, 0x20, 0xfc, 0xb1, 0x5b, 0x6a, 0xcb, 0xbe, 0x39, 0x4a, 0x4c, 0x58, 0xcf,
+            0xd0, 0xef, 0xaa, 0xfb, 0x43, 0x4d, 0x33, 0x85, 0x45, 0xf9, 0x02, 0x7f, 0x50, 0x3c, 0x9f, 0xa8,
+            0x51, 0xa3, 0x40, 0x8f, 0x92, 0x9d, 0x38, 0xf5, 0xbc, 0xb6, 0xda, 0x21, 0x10, 0xff, 0xf3, 0xd2,
+            0xcd, 0x0c, 0x13, 0xec, 0x5f, 0x97, 0x44, 0x17, 0xc4, 0xa7, 0x7e, 0x3d, 0x64, 0x5d, 0x19, 0x73,
+            0x60, 0x81, 0x4f, 0xdc, 0x22, 0x2a, 0x90, 0x88, 0x46, 0xee, 0xb8, 0x14, 0xde, 0x5e, 0x0b, 0xdb,
+            0xe0, 0x32, 0x3a, 0x0a, 0x49, 0x06, 0x24, 0x5c, 0xc2, 0xd3, 0xac, 0x62, 0x91, 0x95, 0xe4, 0x79,
+            0xe7, 0xc8, 0x37, 0x6d, 0x8d, 0xd5, 0x4e, 0xa9, 0x6c, 0x56, 0xf4, 0xea, 0x65, 0x7a, 0xae, 0x08,
+            0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
+            0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
+            0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
+            0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16
+        ];
+
+        const INV_SBOX = [
+            0x52, 0x09, 0x6a, 0xd5, 0x30, 0x36, 0xa5, 0x38, 0xbf, 0x40, 0xa3, 0x9e, 0x81, 0xf3, 0xd7, 0xfb,
+            0x7c, 0xe3, 0x39, 0x82, 0x9b, 0x2f, 0xff, 0x87, 0x34, 0x8e, 0x43, 0x44, 0xc4, 0xde, 0xe9, 0xcb,
+            0x54, 0x7b, 0x94, 0x32, 0xa6, 0xc2, 0x23, 0x3d, 0xee, 0x4c, 0x95, 0x0b, 0x42, 0xfa, 0xc3, 0x4e,
+            0x08, 0x2e, 0xa1, 0x66, 0x28, 0xd9, 0x24, 0xb2, 0x76, 0x5b, 0xa2, 0x49, 0x6d, 0x8b, 0xd1, 0x25,
+            0x72, 0xf8, 0xf6, 0x64, 0x86, 0x68, 0x98, 0x16, 0xd4, 0xa4, 0x5c, 0xcc, 0x5d, 0x65, 0xb6, 0x92,
+            0x6c, 0x70, 0x48, 0x50, 0xfd, 0xed, 0xb9, 0xda, 0x5e, 0x15, 0x46, 0x57, 0xa7, 0x8d, 0x9d, 0x84,
+            0x90, 0xd8, 0xab, 0x00, 0x8c, 0xbc, 0xd3, 0x0a, 0xf7, 0xe4, 0x58, 0x05, 0xb8, 0xb3, 0x45, 0x06,
+            0xd0, 0x2c, 0x1e, 0x8f, 0xca, 0x3f, 0x0f, 0x02, 0xc1, 0xaf, 0xbd, 0x03, 0x01, 0x13, 0x8a, 0x6b,
+            0x3a, 0x91, 0x11, 0x41, 0x4f, 0x67, 0xdc, 0xea, 0x97, 0xf2, 0xcf, 0xce, 0xf0, 0xb4, 0xe6, 0x73,
+            0x96, 0xac, 0x74, 0x22, 0xe7, 0xad, 0x35, 0x85, 0xe2, 0xf9, 0x37, 0xe8, 0x1c, 0x75, 0xdf, 0x6e,
+            0x47, 0xf1, 0x1a, 0x71, 0x1d, 0x29, 0xc5, 0x89, 0x6f, 0xb7, 0x62, 0x0e, 0xaa, 0x18, 0xbe, 0x1b,
+            0xfc, 0x56, 0x3e, 0x4b, 0xc6, 0xd2, 0x79, 0x20, 0x9a, 0xdb, 0xc0, 0xfe, 0x78, 0xcd, 0x5a, 0xf4,
+            0x1f, 0xdd, 0xa8, 0x33, 0x88, 0x07, 0xc7, 0x31, 0xb1, 0x12, 0x10, 0x59, 0x27, 0x80, 0xec, 0x5f,
+            0x60, 0x51, 0x7f, 0xa9, 0x19, 0xb5, 0x4a, 0x0d, 0x2d, 0xe5, 0x7a, 0x9f, 0x93, 0xc9, 0x9c, 0xef,
+            0xa0, 0xe0, 0x3b, 0x4d, 0xae, 0x2a, 0xf5, 0xb0, 0xc8, 0xeb, 0xbb, 0x3c, 0x83, 0x53, 0x99, 0x61,
+            0x17, 0x2b, 0x04, 0x7e, 0xba, 0x77, 0xd6, 0x26, 0xe1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0c, 0x7d
+        ];
+
+        function gmul(a, b) {
+            let p = 0;
+            for (let i = 0; i < 8; i++) {
+                if ((b & 1) !== 0) p ^= a;
+                let hi_bit_set = (a & 0x80) !== 0;
+                a <<= 1;
+                if (hi_bit_set) a ^= 0x11b;
+                b >>= 1;
+            }
+            return p & 0xFF;
+        }
+
+        let ROUND_KEY = [0x2b, 0x28, 0xab, 0x09, 0x7e, 0xae, 0xf7, 0xcf, 0x15, 0xd2, 0x15, 0x4f, 0x16, 0xa6, 0x88, 0x3c];
+
+        const stepsInfo = {
+            "Başlangıç": {
+                title: "Ham Veri Matrisi",
+                badge: "Başlangıç",
+                color: "var(--text-main)",
+                desc: "<p>Soldaki matriste, metninizin 16 baytlık (128 bit) onaltılık (Hex) karşılığını görüyorsunuz.</p><p>Sağdaki tablo ise girdiğiniz <strong>Şifre Anahtarı</strong>'ndan oluşturulmuş matristir (Gizli Anahtar). Algoritmanın güvenliği bu anahtara dayanır. İlerleyen 4. adımda (AddRoundKey) bu anahtar veriniz ile XORlanacaktır.</p><p>Ana adım ileri butonunu kullanarak işlemlere başlayabilirsiniz.</p>"
+            },
+            "SubBytes": {
+                title: "1. Adım: SubBytes",
+                badge: "Karıştırma (Confusion)",
+                color: "var(--primary)",
+                desc: "<p><strong>S-Box (Substitution Box) Nedir?</strong> S-Box, matematikteki Galois Cisimleri (GF 2^8) ve afin dönüşümler kullanılarak oluşturulmuş, doğrusal olmayan (non-linear) 16x16 boyutunda sabit bir tablodur.</p><p><strong>Nasıl Etkileşime Girer?</strong> Bu adımda matristeki her bir byte, S-Box tablosunda yepyeni bir byte ile değiştirilir. Şifreli metin ile açık metin arasındaki matematiksel ilişki koparılır.</p>"
+            },
+            "ShiftRows": {
+                title: "2. Adım: ShiftRows",
+                badge: "Dağıtma",
+                color: "var(--secondary)",
+                desc: "<p><strong>ShiftRows (Satırları Kaydırma)</strong> adımında, matrisin satırları fiziksel olarak sola doğru kaydırılır:</p><ul><li><strong>1. Satır:</strong> Hiç kaydırılmaz (0 adım).</li><li><strong>2. Satır:</strong> 1 hücre sola kaydırılır.</li><li><strong>3. Satır:</strong> 2 hücre sola kaydırılır.</li><li><strong>4. Satır:</strong> 3 hücre sola kaydırılır.</li></ul>"
+            },
+            "MixColumns": {
+                title: "3. Adım: MixColumns",
+                badge: "Harmanlama (Diffusion)",
+                color: "var(--accent)",
+                desc: "<p><strong>MixColumns (Sütunları Karıştırma)</strong> adımında her bir sütun teker teker ele alınır.</p><p>Alınan 4 byte'lık her sütun, GF(2^8) cismi üzerinde özel bir matris ile çarpılarak tamamen harmanlanır ve yeni bir sütun oluşturur.</p>"
+            },
+            "AddRoundKey": {
+                title: "4. Adım: AddRoundKey",
+                badge: "Kilitleme",
+                color: "#f59e0b",
+                desc: "<p><strong>AddRoundKey (Tur Anahtarı Ekleme)</strong> adımında, sizin şifrenizden türetilen bu tura özel 4x4'lük 'alt-anahtar' tablosu, matrisimiz ile <strong>XOR (Özel VEYA)</strong> işlemine sokulur.</p>"
+            },
+            
+            // Decryption Adımları
+            "DecBaşlangıç": {
+                title: "Şifreli Veri Matrisi",
+                badge: "Başlangıç (Şifreli)",
+                color: "var(--text-main)",
+                desc: "<p>Şu an elinizde tamamen okunamaz, 16 baytlık (128 bit) kriptografik bir blok bulunuyor.</p><p>Sağda ise bu bloğu çözmek için kullanacağımız <strong>Şifre Anahtarı</strong> (Gizli Anahtar) matrisi var. Şifrelerken kullandığımız bu anahtarın aynısını çözmek için de (ilk adım olan Ters AddRoundKey'de) kullanacağız.</p>"
+            },
+            "DecAddRoundKey": {
+                title: "1. Adım: Ters AddRoundKey",
+                badge: "Kilidi Açma",
+                color: "#f59e0b",
+                desc: "<p>Şifrelemedeki son işlem <strong>AddRoundKey</strong> idi. Matematikte XOR (Özel VEYA) işleminin tersi yine kendisidir!</p><p>Orijinal tur anahtarımızı şifreli matrisle tekrar XOR'ladığımızda, bir önceki adımdaki duruma geri döneriz.</p>"
+            },
+            "DecMixColumns": {
+                title: "2. Adım: Ters MixColumns",
+                badge: "Harmanlamayı Çözme",
+                color: "var(--accent)",
+                desc: "<p>Şifrelemede her sütun belirli bir matrisle çarpılıp harmanlanmıştı.</p><p>Şimdi <strong>Ters Galois Matrisi</strong> (0x0e, 0x0b, 0x0d, 0x09) ile her sütunu çarparak o karışıklığı matematiksel olarak geri alıyoruz.</p>"
+            },
+            "DecShiftRows": {
+                title: "3. Adım: Ters ShiftRows",
+                badge: "Dağıtmayı Geri Alma",
+                color: "var(--secondary)",
+                desc: "<p>Şifrelemede satırları sola doğru kaydırarak matrisi fiziksel olarak dağıtmıştık.</p><p>Şimdi bu karmaşayı çözmek için satırları <strong>sağa doğru</strong> kaydırıyoruz.</p>"
+            },
+            "DecSubBytes": {
+                title: "4. Adım: Ters SubBytes",
+                badge: "Orijinal Baytı Bulma",
+                color: "var(--primary)",
+                desc: "<p>Son adım! Şifrelemede standart S-Box kullanmıştık. Şimdi ise <strong>Ters S-Box (InvS-Box)</strong> tablosuna bakıyoruz.</p><p>Her bir hücre, Inverse S-Box'tan geçirilerek kendi asıl, orijinal metin (ASCII) değerine dönüşüyor.</p>"
+            }
+        };
+
+        let currentMode = 'enc'; // 'enc' or 'dec'
+        let lastCiphertextHex = ""; 
+        let lastPlaintextInput = "Selçuk Üniversit";
+
+        let allStates = [];
+        let currentStepIndex = 0;
+        let isAnimating = false;
+        let autoPlayTarget = -1;
+        let speedMultiplier = 1; 
+
+        const MAIN_BOUNDARIES = [0, 16, 20, 24, 40];
+
+        const tabBtnEnc = document.getElementById('tab-btn-enc');
+        const tabBtnDec = document.getElementById('tab-btn-dec');
+        const inputLabel = document.getElementById('input-label');
+
+        const matrixContainer = document.getElementById('state-matrix');
+        const btnMainNext = document.getElementById('btn-main-next');
+        const btnMainPrev = document.getElementById('btn-main-prev');
+        const btnSubNext = document.getElementById('btn-sub-next');
+        const btnSubPrev = document.getElementById('btn-sub-prev');
+        const btnReset = document.getElementById('btn-reset');
+        const btnGenerate = document.getElementById('btn-generate');
+        const inputPlaintext = document.getElementById('plaintext');
+        const inputCipherKey = document.getElementById('cipherkey');
+        const explanationCard = document.getElementById('explanation-card');
+        const speedRange = document.getElementById('speed-range');
+        const speedLabel = document.getElementById('speed-label');
+        const progressText = document.getElementById('progress-text');
+
+        const titleEl = document.getElementById('step-title');
+        const badgeEl = document.getElementById('step-badge');
+        const descEl = document.getElementById('step-description');
+        const dynamicDescEl = document.getElementById('dynamic-description');
+        
+        const sboxContainer = document.getElementById('sbox-container');
+        const sboxTable = document.getElementById('sbox-table');
+        const sboxLabel = document.getElementById('sbox-label');
+
+        function toHex(val) {
+            return val.toString(16).padStart(2, '0').toUpperCase();
+        }
+
+        function renderSBox(isInverse = false) {
+            let tableToUse = isInverse ? INV_SBOX : SBOX;
+            let html = '<tr><th></th>';
+            for (let i = 0; i < 16; i++) html += `<th>${i.toString(16).toUpperCase()}</th>`;
+            html += '</tr>';
+            
+            for (let r = 0; r < 16; r++) {
+                html += `<tr><th>${r.toString(16).toUpperCase()}</th>`;
+                for (let c = 0; c < 16; c++) {
+                    let val = tableToUse[r * 16 + c];
+                    html += `<td class="sbox-cell" id="sbox-cell-${r}-${c}">${toHex(val)}</td>`;
+                }
+                html += '</tr>';
+            }
+            if (sboxTable) sboxTable.innerHTML = html;
+            if (sboxLabel) sboxLabel.textContent = isInverse ? "Inverse S-Box Tablosu (Satır x Sütun)" : "S-Box Tablosu (Satır x Sütun)";
+        }
+
+        function renderMixColumnsMatrix(isInverse = false) {
+            const mixCols = [
+                ['02', '03', '01', '01'],
+                ['01', '02', '03', '01'],
+                ['01', '01', '02', '03'],
+                ['03', '01', '01', '02']
+            ];
+            const invMixCols = [
+                ['0E', '0B', '0D', '09'],
+                ['09', '0E', '0B', '0D'],
+                ['0D', '09', '0E', '0B'],
+                ['0B', '0D', '09', '0E']
+            ];
+            let matrix = isInverse ? invMixCols : mixCols;
+            let html = '';
+            for (let r = 0; r < 4; r++) {
+                html += '<tr>';
+                for (let c = 0; c < 4; c++) {
+                    html += `<td style="padding: 10px; width: 45px; height: 45px; font-size: 1.15rem; font-weight: 800; color: var(--primary);">${matrix[r][c]}</td>`;
+                }
+                html += '</tr>';
+            }
+            if (sboxTable) sboxTable.innerHTML = html;
+            if (sboxLabel) sboxLabel.textContent = isInverse ? "Ters Galois Matrisi (Çarpan)" : "Galois Matrisi (Çarpan)";
+        }
+
+        function renderRoundKeyMatrix() {
+            let html = '';
+            for (let r = 0; r < 4; r++) {
+                html += '<tr>';
+                for (let c = 0; c < 4; c++) {
+                    let val = ROUND_KEY[c * 4 + r];
+                    html += `<td style="padding: 10px; width: 45px; height: 45px; font-size: 1.15rem; font-weight: 800; color: #d97706;">${toHex(val)}</td>`;
+                }
+                html += '</tr>';
+            }
+            if (sboxTable) sboxTable.innerHTML = html;
+            if (sboxLabel) sboxLabel.textContent = "Tur Anahtarı (Round Key)";
+        }
+
+        // --- ENCRYPTION STATES ---
+        function buildStates(text) {
+            lastPlaintextInput = text;
+            allStates = [];
+            let currentValues = new Array(16).fill('00');
+            for (let i = 0; i < text.length && i < 16; i++) {
+                currentValues[i] = toHex(text.charCodeAt(i));
+            }
+
+            allStates.push({
+                values: [...currentValues],
+                animType: null,
+                animIndices: [],
+                stepName: "Başlangıç",
+                dynamicDesc: ""
+            });
+
+            for (let i = 0; i < 16; i++) {
+                let oldVal = currentValues[i];
+                let newVal = toHex(SBOX[parseInt(oldVal, 16)]);
+                currentValues[i] = newVal;
+                allStates.push({
+                    values: [...currentValues],
+                    animType: 'sub-bytes-anim',
+                    animIndices: [i],
+                    stepName: "SubBytes",
+                    dynamicDesc: `<strong>${i+1}. Hücre Değişimi:</strong> S-Box'a giren <code>${oldVal}</code> değeri, <code>${newVal}</code> olarak değişti.`,
+                    oldValue: oldVal
+                });
+            }
+
+            for (let r = 0; r < 4; r++) {
+                let indices = [r, r+4, r+8, r+12];
+                let oldRow = [currentValues[indices[0]], currentValues[indices[1]], currentValues[indices[2]], currentValues[indices[3]]];
+                let newRow = [];
+                if (r === 0) newRow = [oldRow[0], oldRow[1], oldRow[2], oldRow[3]];
+                if (r === 1) newRow = [oldRow[1], oldRow[2], oldRow[3], oldRow[0]];
+                if (r === 2) newRow = [oldRow[2], oldRow[3], oldRow[0], oldRow[1]];
+                if (r === 3) newRow = [oldRow[3], oldRow[0], oldRow[1], oldRow[2]];
+                
+                currentValues[indices[0]] = newRow[0];
+                currentValues[indices[1]] = newRow[1];
+                currentValues[indices[2]] = newRow[2];
+                currentValues[indices[3]] = newRow[3];
+
+                allStates.push({
+                    values: [...currentValues],
+                    animType: 'shift-rows-anim',
+                    animIndices: indices,
+                    shiftAmount: r,
+                    stepName: "ShiftRows",
+                    dynamicDesc: `<strong>${r+1}. Satır Kaydırma:</strong> Sola doğru ${r} adım kaydırıldı.`
+                });
+            }
+
+            for (let c = 0; c < 4; c++) {
+                let col = c * 4;
+                let s0 = parseInt(currentValues[col], 16), 
+                    s1 = parseInt(currentValues[col+1], 16), 
+                    s2 = parseInt(currentValues[col+2], 16), 
+                    s3 = parseInt(currentValues[col+3], 16);
+                
+                let r0 = gmul(2, s0) ^ gmul(3, s1) ^ s2 ^ s3;
+                let r1 = s0 ^ gmul(2, s1) ^ gmul(3, s2) ^ s3;
+                let r2 = s0 ^ s1 ^ gmul(2, s2) ^ gmul(3, s3);
+                let r3 = gmul(3, s0) ^ s1 ^ s2 ^ gmul(2, s3);
+
+                currentValues[col]   = toHex(r0);
+                currentValues[col+1] = toHex(r1);
+                currentValues[col+2] = toHex(r2);
+                currentValues[col+3] = toHex(r3);
+
+                allStates.push({
+                    values: [...currentValues],
+                    animType: 'mix-cols-anim',
+                    animIndices: [col, col+1, col+2, col+3],
+                    stepName: "MixColumns",
+                    dynamicDesc: `<strong>${c+1}. Sütun Harmanlama:</strong> Galois alanında matris çarpımı uygulanarak tamamen yeni bir sütun üretildi.`
+                });
+            }
+
+            for (let i = 0; i < 16; i++) {
+                let oldVal = parseInt(currentValues[i], 16);
+                let keyVal = ROUND_KEY[i];
+                let newVal = oldVal ^ keyVal;
+                currentValues[i] = toHex(newVal);
+
+                allStates.push({
+                    values: [...currentValues],
+                    animType: 'add-key-anim',
+                    animIndices: [i],
+                    stepName: "AddRoundKey",
+                    dynamicDesc: `<strong>${i+1}. Hücre Şifreleme:</strong> Tur anahtarının <code>${toHex(keyVal)}</code> değeri ile XOR yapıldı. Sonuç: <code>${toHex(newVal)}</code>`
+                });
+            }
+            
+            // Kaydet
+            lastCiphertextHex = currentValues.join(' ');
+        }
+
+        // --- DECRYPTION STATES ---
+        function buildDecryptionStates(hexText) {
+            allStates = [];
+            
+            let hexParts = hexText.replace(/[^0-9A-Fa-f]/g, '');
+            let currentValues = new Array(16).fill('00');
+            for (let i = 0; i < 16; i++) {
+                if (i * 2 + 1 < hexParts.length) {
+                    currentValues[i] = hexParts.substring(i*2, i*2+2).toUpperCase();
+                }
+            }
+
+            allStates.push({
+                values: [...currentValues],
+                animType: null,
+                animIndices: [],
+                stepName: "DecBaşlangıç",
+                dynamicDesc: ""
+            });
+
+            // 1. AddRoundKey (Tersi kendisidir)
+            for (let i = 0; i < 16; i++) {
+                let oldVal = parseInt(currentValues[i], 16);
+                let keyVal = ROUND_KEY[i];
+                let newVal = oldVal ^ keyVal;
+                currentValues[i] = toHex(newVal);
+
+                allStates.push({
+                    values: [...currentValues],
+                    animType: 'add-key-anim',
+                    animIndices: [i],
+                    stepName: "DecAddRoundKey",
+                    dynamicDesc: `<strong>${i+1}. Hücre Kilit Açma:</strong> Tur anahtarının <code>${toHex(keyVal)}</code> değeri ile XOR yapılarak ilk kilit kaldırıldı. Sonuç: <code>${toHex(newVal)}</code>`
+                });
+            }
+
+            // 2. InvMixColumns
+            for (let c = 0; c < 4; c++) {
+                let col = c * 4;
+                let s0 = parseInt(currentValues[col], 16), 
+                    s1 = parseInt(currentValues[col+1], 16), 
+                    s2 = parseInt(currentValues[col+2], 16), 
+                    s3 = parseInt(currentValues[col+3], 16);
+                
+                let r0 = gmul(0x0e, s0) ^ gmul(0x0b, s1) ^ gmul(0x0d, s2) ^ gmul(0x09, s3);
+                let r1 = gmul(0x09, s0) ^ gmul(0x0e, s1) ^ gmul(0x0b, s2) ^ gmul(0x0d, s3);
+                let r2 = gmul(0x0d, s0) ^ gmul(0x09, s1) ^ gmul(0x0e, s2) ^ gmul(0x0b, s3);
+                let r3 = gmul(0x0b, s0) ^ gmul(0x0d, s1) ^ gmul(0x09, s2) ^ gmul(0x0e, s3);
+
+                currentValues[col]   = toHex(r0);
+                currentValues[col+1] = toHex(r1);
+                currentValues[col+2] = toHex(r2);
+                currentValues[col+3] = toHex(r3);
+
+                allStates.push({
+                    values: [...currentValues],
+                    animType: 'mix-cols-anim',
+                    animIndices: [col, col+1, col+2, col+3],
+                    stepName: "DecMixColumns",
+                    dynamicDesc: `<strong>${c+1}. Sütun Çözme:</strong> Ters Galois matrisi (0x0e, 0x0b, 0x0d, 0x09) ile çarpılarak sütundaki harmanlama (diffusion) geri alındı.`
+                });
+            }
+
+            // 3. InvShiftRows (Sağa kaydırma)
+            for (let r = 0; r < 4; r++) {
+                let indices = [r, r+4, r+8, r+12];
+                let oldRow = [currentValues[indices[0]], currentValues[indices[1]], currentValues[indices[2]], currentValues[indices[3]]];
+                let newRow = [];
+                if (r === 0) newRow = [oldRow[0], oldRow[1], oldRow[2], oldRow[3]]; 
+                if (r === 1) newRow = [oldRow[3], oldRow[0], oldRow[1], oldRow[2]]; 
+                if (r === 2) newRow = [oldRow[2], oldRow[3], oldRow[0], oldRow[1]]; 
+                if (r === 3) newRow = [oldRow[1], oldRow[2], oldRow[3], oldRow[0]]; 
+                
+                currentValues[indices[0]] = newRow[0];
+                currentValues[indices[1]] = newRow[1];
+                currentValues[indices[2]] = newRow[2];
+                currentValues[indices[3]] = newRow[3];
+
+                allStates.push({
+                    values: [...currentValues],
+                    animType: 'shift-rows-anim',
+                    animIndices: indices,
+                    shiftAmount: -r, // Ters yönlü CSS transform
+                    stepName: "DecShiftRows",
+                    dynamicDesc: `<strong>${r+1}. Satır Kaydırma:</strong> Dağıtmayı geri almak için sağa doğru ${r} adım kaydırıldı.`
+                });
+            }
+
+            // 4. InvSubBytes
+            for (let i = 0; i < 16; i++) {
+                let oldVal = currentValues[i];
+                let newVal = toHex(INV_SBOX[parseInt(oldVal, 16)]);
+                currentValues[i] = newVal;
+                allStates.push({
+                    values: [...currentValues],
+                    animType: 'sub-bytes-anim',
+                    animIndices: [i],
+                    stepName: "DecSubBytes",
+                    dynamicDesc: `<strong>${i+1}. Hücre Değişimi:</strong> Ters S-Box'a giren <code>${oldVal}</code> değeri, asıl orijinal değeri olan <code>${newVal}</code>'a dönüştü.`,
+                    oldValue: oldVal
+                });
+            }
+        }
+
+        // TABS LOGIC
+        tabBtnEnc.addEventListener('click', () => {
+            if (isAnimating || currentMode === 'enc') return;
+            currentMode = 'enc';
+            tabBtnEnc.classList.add('active');
+            tabBtnDec.classList.remove('active');
+            
+            inputLabel.textContent = "Şifrelenecek Metin (En fazla 16 Karakter):";
+            inputPlaintext.value = lastPlaintextInput;
+            inputPlaintext.maxLength = 16;
+            btnGenerate.textContent = "Matrisi Oluştur";
+            
+            buildStates(inputPlaintext.value);
+            currentStepIndex = 0;
+            autoPlayTarget = -1;
+            renderState(0);
+        });
+
+        tabBtnDec.addEventListener('click', () => {
+            if (isAnimating || currentMode === 'dec') return;
+            currentMode = 'dec';
+            tabBtnDec.classList.add('active');
+            tabBtnEnc.classList.remove('active');
+            
+            inputLabel.textContent = "Çözülecek Şifreli Veri (Hex Formatında):";
+            inputPlaintext.removeAttribute('maxlength');
+            
+            inputPlaintext.value = lastCiphertextHex;
+            btnGenerate.textContent = "Çözmeyi Başlat";
+            
+            buildDecryptionStates(inputPlaintext.value);
+            currentStepIndex = 0;
+            autoPlayTarget = -1;
+            renderState(0);
+        });
+
+        speedRange.addEventListener('input', (e) => {
+            const val = e.target.value;
+            if(val == "1") { speedMultiplier = 1.0; speedLabel.textContent = "Yavaş"; }
+            else if(val == "2") { speedMultiplier = 0.5; speedLabel.textContent = "Normal"; }
+            else if(val == "3") { speedMultiplier = 0.2; speedLabel.textContent = "Hızlı"; }
+            updateSpeedCss();
+        });
+
+        function updateSpeedCss() {
+            document.documentElement.style.setProperty('--anim-speed', (1.0 * speedMultiplier) + 's');
+        }
+
+        function createMatrixDOM() {
+            matrixContainer.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.id = 'cell-' + i;
+                matrixContainer.appendChild(cell);
+            }
+        }
+
+        function updateInfoPanel(state) {
+            const info = stepsInfo[state.stepName];
+            
+            titleEl.innerHTML = info.title;
+            badgeEl.textContent = info.badge;
+            badgeEl.style.backgroundColor = info.color + '20';
+            badgeEl.style.color = info.color;
+            explanationCard.style.borderLeftColor = info.color;
+            descEl.innerHTML = info.desc;
+            
+            if (state.dynamicDesc) {
+                dynamicDescEl.style.display = 'block';
+                dynamicDescEl.style.borderColor = info.color;
+                dynamicDescEl.innerHTML = state.dynamicDesc;
+            } else {
+                dynamicDescEl.style.display = 'none';
+            }
+
+            if (state.stepName === 'SubBytes' || state.stepName === 'DecSubBytes') {
+                if(sboxContainer) sboxContainer.style.display = 'flex';
+                renderSBox(state.stepName === 'DecSubBytes');
+            } else if (state.stepName === 'MixColumns' || state.stepName === 'DecMixColumns') {
+                if(sboxContainer) sboxContainer.style.display = 'flex';
+                renderMixColumnsMatrix(state.stepName === 'DecMixColumns');
+            } else if (state.stepName === 'AddRoundKey' || state.stepName === 'DecAddRoundKey' || state.stepName === 'Başlangıç' || state.stepName === 'DecBaşlangıç') {
+                if(sboxContainer) sboxContainer.style.display = 'flex';
+                renderRoundKeyMatrix();
+            } else {
+                if(sboxContainer) sboxContainer.style.display = 'none';
+            }
+            
+            progressText.textContent = `Toplam Alt Adım: ${currentStepIndex} / ${allStates.length - 1}`;
+
+            if (currentStepIndex >= allStates.length - 1) {
+                const finalState = allStates[allStates.length - 1];
+                let hexStr = finalState.values.join(' ');
+                document.getElementById('final-ciphertext').textContent = hexStr;
+                
+                let textStr = "";
+                finalState.values.forEach(hex => {
+                    textStr += String.fromCharCode(parseInt(hex, 16));
+                });
+                document.getElementById('final-ciphertext-text').textContent = textStr;
+                
+                if (currentMode === 'enc') {
+                    document.getElementById('final-title').textContent = "Şifreleme Tamamlandı!";
+                    document.getElementById('final-title').style.color = "#047857";
+                    document.getElementById('final-result-box').style.borderColor = "#10b981";
+                    document.getElementById('final-result-box').style.background = "#ecfdf5";
+                    document.getElementById('final-hex-label').textContent = "Elde Edilen Şifreli Metin (Hexadecimal)";
+                    document.getElementById('final-text-label').textContent = "Şifreli Metin (ASCII / Karakter)";
+                } else {
+                    document.getElementById('final-title').textContent = "Şifre Çözme Başarılı!";
+                    document.getElementById('final-title').style.color = "var(--primary)";
+                    document.getElementById('final-result-box').style.borderColor = "var(--primary)";
+                    document.getElementById('final-result-box').style.background = "#eff6ff";
+                    document.getElementById('final-hex-label').textContent = "Çözülen Orijinal Veri (Hexadecimal)";
+                    document.getElementById('final-text-label').textContent = "Orijinal Düz Metin (ASCII / Karakter)";
+                }
+                
+                document.getElementById('final-result-box').style.display = 'block';
+            } else {
+                document.getElementById('final-result-box').style.display = 'none';
+            }
+        }
+
+        function renderState(index) {
+            let state = allStates[index];
+            let cells = document.querySelectorAll('.cell');
+            cells.forEach((cell, i) => {
+                cell.textContent = state.values[i];
+                cell.style.transform = 'none';
+                cell.className = 'cell'; 
+            });
+            updateInfoPanel(state);
+            updateButtons();
+        }
+
+        function animateToState(index, onComplete) {
+            isAnimating = true;
+            updateButtons();
+            
+            let state = allStates[index];
+            updateInfoPanel(state);
+            let cells = document.querySelectorAll('.cell');
+            let speed = 800 * speedMultiplier; 
+
+            if (state.animType === 'shift-rows-anim') {
+                let r = state.shiftAmount;
+                const shiftMap = {
+                    1: [255, -85, -85, -85],
+                    2: [170, 170, -170, -170],
+                    3: [85, 85, 85, -255]
+                };
+                const invShiftMap = {
+                    '-1': [85, 85, 85, -255],
+                    '-2': [170, 170, -170, -170],
+                    '-3': [255, -85, -85, -85]
+                };
+                
+                let selectedMap = null;
+                if (r > 0) selectedMap = shiftMap[r];
+                else if (r < 0) selectedMap = invShiftMap[String(r)];
+                
+                if (selectedMap) {
+                    state.animIndices.forEach((idx, i) => {
+                        cells[idx].classList.add(state.animType);
+                        cells[idx].style.transform = `translateX(${selectedMap[i]}px)`;
+                    });
+                } else {
+                    state.animIndices.forEach(idx => cells[idx].classList.add(state.animType));
+                }
+
+                setTimeout(() => {
+                    state.animIndices.forEach(idx => {
+                        cells[idx].style.transition = 'none';
+                        cells[idx].style.transform = 'none';
+                        cells[idx].textContent = state.values[idx];
+                        cells[idx].classList.remove(state.animType);
+                    });
+                    setTimeout(() => {
+                        updateSpeedCss(); 
+                        isAnimating = false;
+                        updateButtons();
+                        if (onComplete) onComplete();
+                    }, 50);
+                }, speed);
+
+            } else if (state.animType) {
+                state.animIndices.forEach(idx => {
+                    cells[idx].classList.add(state.animType);
+                    cells[idx].textContent = state.values[idx];
+                    
+                    if (state.animType === 'sub-bytes-anim' && state.oldValue) {
+                        let r = parseInt(state.oldValue[0], 16);
+                        let c = parseInt(state.oldValue[1], 16);
+                        let sboxCell = document.getElementById(`sbox-cell-${r}-${c}`);
+                        if(sboxCell) sboxCell.classList.add('highlight');
+                    }
+                });
+                
+                setTimeout(() => {
+                    state.animIndices.forEach(idx => {
+                        cells[idx].classList.remove(state.animType);
+                    });
+                    
+                    if (state.animType === 'sub-bytes-anim' && state.oldValue) {
+                        let r = parseInt(state.oldValue[0], 16);
+                        let c = parseInt(state.oldValue[1], 16);
+                        let sboxCell = document.getElementById(`sbox-cell-${r}-${c}`);
+                        if(sboxCell) sboxCell.classList.remove('highlight');
+                    }
+                    
+                    isAnimating = false;
+                    updateButtons();
+                    if (onComplete) onComplete();
+                }, speed);
+            } else {
+                isAnimating = false;
+                updateButtons();
+                if (onComplete) onComplete();
+            }
+        }
+
+        function updateButtons() {
+            btnGenerate.disabled = isAnimating;
+            inputPlaintext.disabled = isAnimating;
+            speedRange.disabled = isAnimating;
+            tabBtnEnc.disabled = isAnimating;
+            tabBtnDec.disabled = isAnimating;
+            
+            btnSubNext.disabled = isAnimating || (currentStepIndex >= allStates.length - 1);
+            btnSubPrev.disabled = isAnimating || (currentStepIndex <= 0);
+            
+            btnMainNext.disabled = isAnimating || (currentStepIndex >= allStates.length - 1);
+            btnMainPrev.disabled = isAnimating || (currentStepIndex <= 0);
+            
+            if (currentStepIndex >= allStates.length - 1) {
+                btnMainNext.textContent = "Tamamlandı";
+                btnSubNext.textContent = "Tamamlandı";
+            } else {
+                btnMainNext.textContent = "Ana Adım İleri";
+                btnSubNext.textContent = "Hücre İleri";
+            }
+        }
+
+        function playNextAuto() {
+            if (currentStepIndex < autoPlayTarget) {
+                currentStepIndex++;
+                animateToState(currentStepIndex, () => {
+                    playNextAuto();
+                });
+            } else {
+                autoPlayTarget = -1;
+            }
+        }
+
+        function getNextMainBoundary() {
+            for (let b of MAIN_BOUNDARIES) {
+                if (b > currentStepIndex) return b;
+            }
+            return allStates.length - 1;
+        }
+
+        function getPrevMainBoundary() {
+            for (let i = MAIN_BOUNDARIES.length - 1; i >= 0; i--) {
+                if (MAIN_BOUNDARIES[i] < currentStepIndex) return MAIN_BOUNDARIES[i];
+            }
+            return 0;
+        }
+
+        btnMainNext.addEventListener('click', () => {
+            if (isAnimating) return;
+            autoPlayTarget = getNextMainBoundary();
+            playNextAuto();
+        });
+
+        btnMainPrev.addEventListener('click', () => {
+            if (isAnimating) return;
+            currentStepIndex = getPrevMainBoundary();
+            renderState(currentStepIndex); 
+        });
+
+        btnSubNext.addEventListener('click', () => {
+            if (isAnimating || currentStepIndex >= allStates.length - 1) return;
+            currentStepIndex++;
+            animateToState(currentStepIndex);
+        });
+
+        btnSubPrev.addEventListener('click', () => {
+            if (isAnimating || currentStepIndex <= 0) return;
+            currentStepIndex--;
+            renderState(currentStepIndex);
+        });
+
+        btnReset.addEventListener('click', () => {
+            if (isAnimating) return;
+            currentStepIndex = 0;
+            autoPlayTarget = -1;
+            renderState(currentStepIndex);
+        });
+
+        btnGenerate.addEventListener('click', () => {
+            if (isAnimating) return;
+            const text = inputPlaintext.value;
+            const keyText = inputCipherKey.value;
+            
+            for (let i = 0; i < 16; i++) {
+                if (i < keyText.length) {
+                    ROUND_KEY[i] = keyText.charCodeAt(i);
+                } else {
+                    ROUND_KEY[i] = 0;
+                }
+            }
+            
+            if (currentMode === 'enc') {
+                buildStates(text);
+            } else {
+                buildDecryptionStates(text);
+            }
+            currentStepIndex = 0;
+            autoPlayTarget = -1;
+            renderState(0);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSpeedCss();
+            createMatrixDOM();
+            
+            const keyText = inputCipherKey.value;
+            for (let i = 0; i < 16; i++) {
+                if (i < keyText.length) {
+                    ROUND_KEY[i] = keyText.charCodeAt(i);
+                } else {
+                    ROUND_KEY[i] = 0;
+                }
+            }
+            
+            buildStates(inputPlaintext.value);
+            renderState(0);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>AES Akış Diyagramı</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #ffffff; /* Sunum için beyaz arkaplan */
+        }
+        .diagram-container {
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem;
+            background: white;
+            text-align: center;
+        }
+        h2 {
+            color: #1e293b;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#f1f5f9',
+                primaryTextColor: '#1e293b',
+                primaryBorderColor: '#cbd5e1',
+                lineColor: '#64748b',
+                secondaryColor: '#eff6ff',
+                tertiaryColor: '#fffbeb',
+                fontFamily: 'Segoe UI, Tahoma, sans-serif'
+            },
+            flowchart: {
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</head>
+<body>
+
+<div class="diagram-container">
+    <h2>AES (Advanced Encryption Standard)<br>Şifreleme Akış Diyagramı</h2>
+    <div class="mermaid">
+        graph TD
+            classDef startend fill:#3b82f6,stroke:#1e40af,stroke-width:2px,color:#ffffff,font-weight:bold,font-size:16px;
+            classDef key fill:#f59e0b,stroke:#b45309,stroke-width:2px,color:#ffffff,font-weight:bold;
+            classDef step fill:#ffffff,stroke:#3b82f6,stroke-width:2px,color:#1e293b,font-weight:bold,font-size:14px;
+            classDef roundbox fill:#f8fafc,stroke:#94a3b8,stroke-width:2px,stroke-dasharray: 5 5;
+
+            Start([Açık Metin<br>Plaintext]):::startend
+            KeyExpansion[(Anahtar Üretimi<br>Key Expansion)]:::key
+            InitialKey[Başlangıç: AddRoundKey<br>Tur Anahtarı Ekleme]:::step
+            
+            Start --> InitialKey
+            KeyExpansion -.-> InitialKey
+            
+            subgraph R1 [Normal Turlar 1'den N-1'e Kadar]
+                direction TB
+                SubBytes[1. SubBytes<br>Bayt Değiştirme]:::step
+                ShiftRows[2. ShiftRows<br>Satır Kaydırma]:::step
+                MixColumns[3. MixColumns<br>Sütun Harmanlama]:::step
+                AddRoundKey[4. AddRoundKey<br>Tur Anahtarı Ekleme]:::step
+                
+                SubBytes --> ShiftRows --> MixColumns --> AddRoundKey
+            end
+            class R1 roundbox;
+            
+            InitialKey -->|Tur Döngüsü Başlar| SubBytes
+            KeyExpansion -.-> AddRoundKey
+            
+            subgraph R2 [Son Tur: N. Tur]
+                direction TB
+                FinalSubBytes[1. SubBytes<br>Bayt Değiştirme]:::step
+                FinalShiftRows[2. ShiftRows<br>Satır Kaydırma]:::step
+                FinalAddRoundKey[3. AddRoundKey<br>Tur Anahtarı Ekleme]:::step
+                
+                FinalSubBytes --> FinalShiftRows --> FinalAddRoundKey
+            end
+            class R2 roundbox;
+
+            AddRoundKey -->|Son Tura Geçiş| FinalSubBytes
+            KeyExpansion -.-> FinalAddRoundKey
+            
+            End([Şifreli Metin<br>Ciphertext]):::startend
+            FinalAddRoundKey --> End
+    </div>
+</div>
+
+</body>
+</html>
